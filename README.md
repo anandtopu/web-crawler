@@ -1,9 +1,9 @@
-# Distrubuted Web Crawler
+# Distributed Web Crawler in TypeScript
 
-This is a production-ready Web Crawler built as a System Design Portfolio Project. It is designed to be scalable, fault-tolerant, polite (respecting `robots.txt` and rate limits), and efficient.
+A distributed web crawler built as a system design portfolio project. It is designed to be scalable, fault-tolerant, polite (respecting `robots.txt` and rate limits), and efficient.
 
-## Architecture & System Design
-The complete System Design Document detailing the requirements, database schema, and high-level architecture can be found in [Project.md](./Project.md).
+## Architecture
+The API server puts URLs on a BullMQ queue in Redis. Workers fetch pages, save them to PostgreSQL and queue the links they find. The database schema is in [prisma/schema.prisma](prisma/schema.prisma).
 
 ## Tech Stack
 - **Node.js** & **TypeScript**
@@ -47,7 +47,7 @@ docker-compose logs -f crawler-api
 You should see:
 ```text
 [Worker] Initialized crawler worker with concurrency: 5
-API Server listening on port 3000
+API Server listening on port 5000
 ```
 
 ## API Usage
@@ -57,12 +57,12 @@ Send a `POST` request with the initial seed URL.
 
 **Request (Windows CMD):**
 ```bash
-curl -X POST http://localhost:3000/api/crawl/start -H "Content-Type: application/json" -d "{\"url\":\"https://example.com\"}"
+curl -X POST http://localhost:5000/api/crawl/start -H "Content-Type: application/json" -d "{\"url\":\"https://example.com\"}"
 ```
 
 **Request (Bash/macOS/Linux):**
 ```bash
-curl -X POST http://localhost:3000/api/crawl/start \
+curl -X POST http://localhost:5000/api/crawl/start \
   -H "Content-Type: application/json" \
   -d '{"url":"https://example.com"}'
 ```
@@ -74,7 +74,7 @@ Send a `GET` request to see queue metrics and database counts.
 
 **Request:**
 ```bash
-curl http://localhost:3000/api/crawl/stats
+curl http://localhost:5000/api/crawl/stats
 ```
 
 **Response:**
@@ -102,3 +102,9 @@ You can configure the crawler behavior by editing the `.env` file (or passing th
 - `CONCURRENCY` (default: 5 worker threads)
 - `RATE_LIMIT_DURATION_MS` (default: 1000)
 - `MAX_REQUESTS_PER_DURATION` (default: 2 per domain per worker)
+
+## Related projects
+
+- [Distributed Rate Limiter](https://github.com/anandtopu/rate-limiter): FastAPI, Redis and Lua
+- [Distributed Job Scheduler](https://github.com/anandtopu/job-scheduler): FastAPI, Cassandra and Redis
+- [Distributed Cache](https://github.com/anandtopu/Distributed-Cache): Go, consistent hashing and gRPC
